@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-const emit=defineEmits(['metadata'])
+const emit=defineEmits(['metadata', 'source'])
 const props = defineProps({ movie: { type: Object, required: true }, loading: { type: String, default: 'eager' } })
 const resolved = ref([])
 const failed=ref([])
@@ -56,7 +56,7 @@ async function advance() {
  const id=props.movie.id,controller=new AbortController();extraLookup=controller
  try{const response=await fetch(`/api/movie-posters?id=${encodeURIComponent(id)}&fallback=douying`,{credentials:'same-origin',signal:controller.signal});if(!response.ok)return;const data=await response.json();if(!controller.signal.aborted&&props.movie.id===id){resolved.value=[...resolved.value,...(data.posterSources||[])];if(data.status==='rate_limited')lookupRetry=setTimeout(()=>{douyingAttempted=false;advance()},31000)}}catch{}
 }
-function loaded() { clearTimeout(timer) }
+function loaded(event) { clearTimeout(timer); emit('source', event.target.currentSrc || event.target.src) }
 watch(() => [props.movie.id, ...sources.value].join('|'), () => { index.value = 0 }, { flush: 'sync' })
 watch(() => [sources.value[index.value], visible.value], () => {
   clearTimeout(timer)
@@ -65,4 +65,4 @@ watch(() => [sources.value[index.value], visible.value], () => {
 onBeforeUnmount(() => { clearTimeout(timer); observer?.disconnect(); lookup?.abort(); clearTimeout(lookupRetry); extraLookup?.abort() })
 </script>
 
-<template><img ref="image" :key="`${movie.id}-${index}`" :src="sources[index]" :alt="movie.title" :loading="loading" referrerpolicy="no-referrer" @error="advance" @load="loaded" /></template>
+<template><img ref="image" :key="`${movie.id}-${index}`" :src="sources[index]" :alt="movie.title" :loading="loading" :fetchpriority="loading === 'lazy' ? 'auto' : 'high'" decoding="async" referrerpolicy="no-referrer" @error="advance" @load="loaded" /></template>

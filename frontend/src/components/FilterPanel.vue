@@ -8,6 +8,7 @@ const props = defineProps({
   compact: Boolean,
   excludeWatchedDefault: { type: Boolean, default: true },
   resetValue: { type: Object, default: null },
+  variant: { type: String, default: 'default' },
 })
 const emit = defineEmits(['update:modelValue'])
 
@@ -30,7 +31,7 @@ function reset() {
 </script>
 
 <template>
-  <section class="filter-panel" :class="{ compact }">
+  <section class="filter-panel" :class="{ compact, 'filter-panel-sheet': variant === 'sheet' }">
     <div class="filter-head"><div><h3>{{ t('选片偏好') }}</h3></div><button type="button" class="text-btn" @click="reset">{{ t('重置') }}</button></div>
     <div class="library-chips" v-if="options.libraries?.length">
       <button type="button" :class="{ on: !modelValue.libraries?.length }" :aria-pressed="!modelValue.libraries?.length" @click="patch('libraries', [])">{{ t('全部媒体库') }}</button>
@@ -48,3 +49,11 @@ function reset() {
     </div>
   </section>
 </template>
+
+<style scoped>
+.filter-panel.filter-panel-sheet { padding: 0; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.filter-panel-sheet .filter-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.filter-panel-sheet .filter-head { margin-bottom: 14px; }
+.filter-panel-sheet .library-chips { margin-bottom: 8px; }
+.filter-panel-sheet .library-chips button { min-height: 34px; overflow-wrap: anywhere; }
+</style>

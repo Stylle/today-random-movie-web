@@ -1,0 +1,62 @@
+:root { --cinema-header-h: 78px; --movie-sidebar-width: 208px; }
+:root[data-app-id=movie] .movie-workspace.cinema { padding-left: 0; }
+:root[data-app-id=movie] .movie-workspace .cinema-main { width: 100%; max-width: none; padding: 0; min-width: 0; }
+:root[data-app-id=movie] .movie-workspace .management-main { max-width: 1080px; }
+:root[data-app-id=movie] .cinema-header {
+  position: fixed; inset: 0 0 auto; height: var(--cinema-header-h);
+  padding: 0 clamp(14px, 5.2vw, 84px); gap: clamp(10px, 3vw, 48px);
+  background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
+  backdrop-filter: blur(22px); box-shadow: none;
+}
+:root[data-app-id=movie] .cinema-header .cinema-nav {
+  position: static; display: flex; flex-direction: row; align-items: center; gap: 4px;
+  padding: 0; border: 0; background: transparent; box-shadow: none;
+}
+:root[data-app-id=movie] .cinema-header .cinema-nav a {
+  color: var(--text); min-height: 42px; border-radius: 10px; padding: 0 12px; white-space: nowrap;
+}
+:root[data-app-id=movie] .cinema-header .cinema-nav a::after { display: none; }
+:root[data-app-id=movie] .cinema-header .cinema-nav a:hover,
+:root[data-app-id=movie] .cinema-header .cinema-nav [aria-current=page] { background: var(--accent-soft); color: var(--accent-strong); }
+.cinema-account { position: relative; }
+.cinema-account summary {
+  list-style: none; display: grid; place-items: center; cursor: pointer;
+  border-radius: 50%; width: 42px; height: 42px; background: var(--accent-soft); color: var(--text); font-weight: 650;
+}
+.cinema-account summary::-webkit-details-marker { display: none; }
+.cinema-account-links {
+  position: absolute; inset: calc(100% + 8px) 0 auto auto; display: grid; min-width: 160px;
+  padding: 6px; background: var(--surface-solid); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);
+}
+.cinema-account-links :is(a,button) { padding: 10px; border: 0; background: transparent; text-align: start; color: var(--text); border-radius: 8px; white-space: nowrap; }
+.cinema-account-links :is(a,button):hover { background: var(--surface-hover); }
+.cinema > .global-error { position: fixed; z-index: 49; inset: var(--cinema-header-h) 0 auto; background: var(--surface-solid); }
+
+.cinema-drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(408px, 100%);
+  max-width: none; height: 100%; max-height: none; overflow: auto; overscroll-behavior: contain;
+  border: 0; border-inline-start: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
+}
+.cinema-drawer[open] { animation: drawer-in .38s cubic-bezier(.22,.61,.36,1) both; }
+.cinema-drawer::backdrop { background: #050706a6; }
+.cinema-drawer-content { min-height: 100%; padding: 20px 22px max(24px, env(safe-area-inset-bottom)); }
+.cinema-drawer-content > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+.cinema-drawer-content > header h2 { margin: 0; }
+.cinema-drawer-content > header button {
+  width: 44px; height: 44px; padding: 0; font-size: 24px; flex-shrink: 0;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+}
+@keyframes drawer-in { from { transform: translateX(100%); } }
+@media (max-width: 720px) {
+  :root { --cinema-header-h: 62px; }
+  :root[data-app-id=movie] .cinema-header { gap: 6px; padding-inline: 9px; }
+  :root[data-app-id=movie] .cinema-header .brand { min-width: 0; }
+  .cinema-header .brand b { display: none; }
+  .cinema-header .brand img { width: 30px; height: 30px; }
+  :root[data-app-id=movie] .cinema-header .cinema-nav a { font-size: 12px; padding-inline: 6px; }
+  .cinema-header .top-actions { gap: 4px; }
+  .cinema-account summary { width: 34px; height: 36px; }
+  .cinema-drawer { inset: auto 0 0; width: 100%; height: 86svh; border: 0; border-radius: 18px 18px 0 0; }
+  @keyframes drawer-in { from { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) { .cinema-drawer[open] { animation: none; } }

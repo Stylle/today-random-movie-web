@@ -22,26 +22,27 @@ test('library uses responsive page size, cancels obsolete requests and cleans ob
   assert.match(view, /id !== generation/);
   assert.match(view, /observer\?\.disconnect/);
 });
-test('management and search entries are not duplicated across the header and home', () => {
-  const app = read('frontend/src/MovieWorkspace.vue'), home = read('frontend/src/views/HomeView.vue');
-  assert.match(app, /movie-sidebar/);
-  assert.match(app, /href="#\/today"/);
-  assert.match(app, /href="#\/library"/);
-  assert.match(app, /data-about-open/);
-  assert.doesNotMatch(app, /manage-entry|user-menu/);
-  const header = app.match(/<header class="topbar movie-workspace-header">[\s\S]*?<\/header>/)[0];
-  assert.match(header, /AppearanceControls/);
-  assert.doesNotMatch(header, /退出登录|user-chip/);
-  const footer = app.match(/<div class="movie-sidebar-foot">[\s\S]*?<\/aside>/)[0];
-  assert.match(footer, /movie-signout/);
-  assert.match(footer, /退出登录/);
-  assert.doesNotMatch(footer, /AppearanceControls/);
-  assert.doesNotMatch(home, /搜索影片/);
-});
-test('poster width, neutral nav selection and equal-height home panels are explicit', () => {
+// Route layout, drawer keyboard behavior and account actions are exercised
+// against the running app by scripts/browser-regression.cjs.
+test('cinema home fills the viewport and drops the persistent sidebar', () => {
+  const home = read('frontend/src/views/HomeView.vue');
+  const app = read('frontend/src/MovieWorkspace.vue');
   const css = read('frontend/src/style.css');
-  assert.match(css, /\.poster-wrap\{width:100%;max-width:none;max-height:none;aspect-ratio:2\/3/);
-  assert.match(css, /\.poster-wrap img\{position:absolute;inset:0;width:100%;height:100%/);
-  assert.match(css, /\.app-shell \.topbar nav a.active\{color:var\(--text\)/);
-  assert.match(css, /\.home-view \.picker-layout>\.filter-panel\{align-self:stretch/);
+  const immersive = read('frontend/src/immersive.css');
+  assert.match(home, /class="home-view cinema-stage"/);
+  assert.match(home, /min-height:100svh/);
+  assert.match(home, /aspect-ratio:2\/3/);
+  assert.match(app, /cinema: store\.user && cinema/);
+  assert.match(app, /v-if="store\.user && !cinema"/);
+  assert.match(immersive, /\.movie-workspace\.cinema \{ padding-left: 0; \}/);
+  assert.doesNotMatch(css, /padding-left:236px/);
+});
+test('filters live in a dock plus dialog drawer instead of a fixed panel', () => {
+  const home = read('frontend/src/views/HomeView.vue');
+  const drawer = read('frontend/src/components/CinemaDrawer.vue');
+  assert.match(home, /<FilterDock/);
+  assert.doesNotMatch(home, /picker-layout/);
+  assert.match(drawer, /showModal\(\)/);
+  assert.match(drawer, /aria-label/);
+  assert.match(drawer, /@cancel\.prevent/);
 });
