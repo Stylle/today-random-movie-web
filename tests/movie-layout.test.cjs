@@ -54,18 +54,35 @@ test('cinema home fills the viewport and drops the persistent sidebar', () => {
   assert.match(immersive, /\.movie-workspace \{ padding-left: var\(--movie-sidebar-width\); \}/);
   assert.match(immersive, /\.cinema-main \{\s*width: 100%;/);
   assert.doesNotMatch(immersive, /\.cinema-main \{\s*width: calc\(100% - var\(--movie-sidebar-width\)\)/);
-  assert.match(immersive, /\.cinema-main \.filter-dock \{ inset-inline-start: var\(--movie-sidebar-width\); \}/);
+  // 筛选 dock 是在正文区域居中的悬浮胶囊，不再是贴底通栏
+  assert.match(immersive, /\.cinema-main \.filter-dock \{\s*inset-inline: var\(--movie-sidebar-width\) 0;\s*width: max-content;/);
   assert.match(immersive, /max-width: 1000px/);
   assert.doesNotMatch(css, /padding-left:236px/);
 });
-test('cinema and management routes share one persistent navigation frame', () => {
+test('cinema and management routes share one persistent navigation frame without a top row', () => {
   const app = read('frontend/src/MovieWorkspace.vue');
   const immersive = read('frontend/src/immersive.css');
+  const dock = read('frontend/src/components/FilterDock.vue');
   assert.match(app, /<aside id="movie-navigation" class="movie-sidebar"/);
   assert.match(app, /<header class="topbar movie-workspace-header">/);
   assert.equal((app.match(/class="movie-sidebar"/g) || []).length, 1);
-  assert.match(app, /workspace-nav-current/);
-  assert.match(immersive, /\.movie-workspace-header \.workspace-brand \{ display: none; \}/);
+  // 菜单只在侧栏出现一次：顶栏不再复制「今日想看 / 影片库」，也不再显示分区文字
+  assert.doesNotMatch(app, /workspace-nav/);
+  assert.doesNotMatch(app, /heading/);
+  // 侧栏品牌 + 侧栏菜单项 + 手机顶栏品牌 + 未登录顶栏品牌，各出现一次
+  assert.equal((app.match(/href="#\/today"/g) || []).length, 4);
+  // 外观控件放侧栏底部，桌面端整条顶栏不渲染
+  assert.match(app, /<AppearanceControls class="sidebar-appearance"/);
+  assert.match(immersive, /--movie-topbar-h: 0px/);
+  assert.match(immersive, /:root\[data-app-id=movie\] \.movie-workspace-header \{\s*display: none;/);
+  assert.match(immersive, /\.movie-workspace-header \{\s*display: flex;/);
+  // 悬浮胶囊：全圆角、有描边、不再有 border-top
+  assert.match(dock, /\.filter-dock\{[^}]*border-radius:999px/);
+  // 窄屏不再摆一排小胶囊，整枚胶囊本身就是一个 56px 高的大按钮
+  assert.match(dock, /class="dock-compact"/);
+  assert.match(dock, /\.filter-dock \.dock-condition,\.filter-dock \.dock-watched,\.filter-dock \.dock-total\{display:none\}/);
+  assert.match(dock, /\.filter-dock \.dock-compact\{[^}]*min-height:56px/);
+  assert.doesNotMatch(dock, /border-top/);
 });
 test('filters live in a dock plus dialog drawer instead of a fixed panel', () => {
   const home = read('frontend/src/views/HomeView.vue');

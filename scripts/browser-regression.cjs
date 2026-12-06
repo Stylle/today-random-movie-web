@@ -30,11 +30,21 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    await page.route('**/api/auth/logout',route=>route.fulfill({status:503,contentType:'application/json',body:'{"detail":"fixture outage"}'}));
    await page.locator('.cinema-stage').waitFor();
    if(!await page.locator('.movie-sidebar').isVisible())throw Error('Shared sidebar missing on cinema route');
-   if(!await page.locator('.movie-workspace-header').isVisible())throw Error('Shared topbar missing on cinema route');
+   // 桌面端没有顶栏：菜单只在侧栏，外观控件也在侧栏底部
+   if(await page.locator('.movie-workspace-header').isVisible())throw Error('Top row should stay hidden on desktop');
    for(const [width,height] of [[320,740],[390,844],[834,900],[1600,1000]]){
     await page.setViewportSize({width,height});
     if(!await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))throw Error('Cinema horizontal overflow '+width);
+    const compact=width<=1000;
+    if((await page.locator('.movie-workspace-header').isVisible())!==compact)throw Error('Compact top row visibility wrong at '+width);
+    if((await page.locator('.movie-sidebar').isVisible())!==!compact)throw Error('Sidebar visibility wrong at '+width);
    }
+   // 筛选胶囊必须浮在舞台内、居中于正文区域，且不是贴底通栏
+   const dock=await page.locator('.filter-dock').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el),side=document.querySelector('.movie-sidebar').getBoundingClientRect(),main=document.querySelector('.cinema-main').getBoundingClientRect();return{left:r.left,right:r.right,bottomGap:innerHeight-r.bottom,radius:s.borderRadius,borderTop:s.borderTopWidth,sidebarRight:side.right,mainLeft:main.left,mainRight:main.right}});
+   if(dock.left<dock.sidebarRight)throw Error('Filter capsule slides under the sidebar');
+   if(Math.abs((dock.left+dock.right)/2-(dock.mainLeft+dock.mainRight)/2)>2)throw Error('Filter capsule is not centred in the stage');
+   if(dock.left<=dock.mainLeft||dock.right>=dock.mainRight)throw Error('Filter capsule still spans the full stage width');
+   if(dock.borderTop!=='0px')throw Error('Filter capsule still has a top border');
    await page.setViewportSize({width:1600,height:1000});
    const heading=page.locator('.stage-copy h1');
    await heading.waitFor();
@@ -55,15 +65,14 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    await page.keyboard.press('Escape');
    await page.locator('dialog[open]').waitFor({state:'hidden'});
    await page.setViewportSize({width:1440,height:900});
-   // 只比较不受滚动条影响的量：侧栏完整框 + 顶栏的左/上/高度
+   // 只比较不受滚动条影响的量：侧栏完整框；顶栏在桌面端必须始终不出现
    const frame = async (sel, keys) => { const b = await page.locator(sel).boundingBox(); return JSON.stringify(keys.map(k => Math.round(b[k]))); };
    const sidebar = () => frame('.movie-sidebar', ['x', 'y', 'width', 'height']);
-   const topbar = () => frame('.movie-workspace-header', ['x', 'y', 'height']);
-   const sidebarBefore = await sidebar(), topbarBefore = await topbar();
+   const sidebarBefore = await sidebar();
    await page.locator('.movie-sidebar nav a[href="#/library"]').click();
    await page.locator('.library-view').waitFor();
    if(await sidebar() !== sidebarBefore) throw Error('Sidebar jumped between cinema and library routes');
-   if(await topbar() !== topbarBefore) throw Error('Topbar jumped between cinema and library routes');
+   if(await page.locator('.movie-workspace-header').isVisible()) throw Error('Top row reappeared on library route');
    if(!await page.locator('.movie-sidebar nav a[href="#/library"][aria-current="page"]').count())throw Error('Library route not reflected in shared sidebar');
    const filterTrigger=page.locator('.library-toolbar button[aria-haspopup="dialog"]').first();
    await filterTrigger.click();
@@ -74,12 +83,13 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    await page.locator('.movie-sidebar nav a[href="#/admin/connection"]').click();
    await page.locator('.management-main').waitFor();
    if(await sidebar() !== sidebarBefore) throw Error('Sidebar jumped between cinema and admin routes');
-   if(await topbar() !== topbarBefore) throw Error('Topbar jumped between cinema and admin routes');
+   if(await page.locator('.movie-workspace-header').isVisible()) throw Error('Top row reappeared on admin route');
    if(!await page.locator('.movie-sidebar nav a[href="#/admin/connection"][aria-current="page"]').count())throw Error('Admin route not reflected in shared sidebar');
    await page.locator('.movie-sidebar nav a[href="#/today"]').click();
    await page.locator('.cinema-stage').waitFor();
    await page.locator('.cinema-stage .stage-bg img').waitFor();
-   await page.locator('.top-actions [data-theme-choice="light"]').click();
+   // 桌面端外观控件在侧栏底部
+   await page.locator('.movie-sidebar-foot [data-theme-choice="light"]').click();
    await pause(200);
    const light = await page.evaluate(()=>{
      const img=getComputedStyle(document.querySelector('.cinema-stage .stage-bg img'));
@@ -93,6 +103,25 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    if(!(light.opacity>=.85))throw Error('Light theme backdrop too transparent: '+light.opacity);
    const alphas=[...light.scrim.matchAll(/243, 240, 231[,/ ]+([\d.]+)\)/g)].map(m=>Number(m[1]));
    if(!alphas.length||Math.min(...alphas)>.2)throw Error('Light theme scrim still covers the artwork: '+light.scrim);
+   // 手机端：顶栏只剩汉堡 + 品牌 + 外观控件，侧栏从抽屉滑出
+   await page.setViewportSize({width:390,height:844});
+   // 窄屏的筛选入口是一整枚大按钮（≥48px 高），不再是一排小胶囊
+   if(await page.locator('.dock-condition').first().isVisible())throw Error('Small filter chips should be hidden on narrow screens');
+   const compactDock=page.locator('.dock-compact');
+   if(!await compactDock.isVisible())throw Error('Compact filter trigger missing on narrow screens');
+   const compactBox=await compactDock.boundingBox();
+   if(compactBox.height<48||compactBox.width<200)throw Error('Compact filter trigger too small to tap: '+Math.round(compactBox.width)+'x'+Math.round(compactBox.height));
+   await compactDock.click();
+   await page.locator('dialog[open]').waitFor();
+   await page.keyboard.press('Escape');
+   await page.locator('dialog[open]').waitFor({state:'hidden'});
+   await page.locator('.movie-nav-toggle').click();
+   await page.locator('.movie-sidebar').waitFor({state:'visible'});
+   if(!await page.locator('.movie-workspace-header .top-actions').isVisible())throw Error('Appearance controls missing from compact top row');
+   if(await page.locator('.movie-sidebar-foot .sidebar-appearance').isVisible())throw Error('Appearance controls duplicated inside the drawer');
+   await page.locator('.movie-nav-close').click();
+   await page.locator('.movie-sidebar').waitFor({state:'hidden'});
+   await page.setViewportSize({width:1440,height:900});
    await page.locator('.account-signout').click();
    await page.getByRole('alert').first().waitFor();
    if(await page.getByRole('heading',{name:'管理员登录',exact:true}).isVisible())throw Error('Failed logout reported success');

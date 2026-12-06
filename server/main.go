@@ -201,7 +201,7 @@ func (a *App) api(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-const version = "0.13.1"
+const version = "0.13.2"
 
 func main() {
 	for runMain() {

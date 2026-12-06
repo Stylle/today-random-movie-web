@@ -27,16 +27,7 @@
   --shadow: 0 14px 40px rgb(45 52 43 / .1);
   color-scheme: light;
 }
-:root[data-theme='light'] .movie-workspace-header {
-  background: rgb(250 248 242 / .9);
-  border-bottom-color: rgb(39 55 42 / .1);
-  box-shadow: 0 6px 24px rgb(35 42 34 / .04);
-}
 :root[data-theme='light'] .workspace-brand { color: #202821; }
-:root[data-theme='light'] .workspace-nav a { color: #48534b; }
-:root[data-theme='light'] .workspace-nav a:hover { color: #202821; background: rgb(49 92 66 / .07); }
-:root[data-theme='light'] .workspace-nav a.active { color: #315c42; background: rgb(49 92 66 / .11); }
-:root[data-theme='light'] .workspace-nav-current { color: #202821; border-inline-start-color: rgb(39 55 42 / .14); }
 :root[data-theme='light'] .movie-sidebar { background: #faf8f2; border-inline-end-color: rgb(39 55 42 / .12); }
 :root[data-theme='light'] .movie-sidebar .movie-nav-label { border-top-color: rgb(39 55 42 / .12); }
 :root[data-theme='light'] .cinema-drawer::backdrop { background: rgb(32 39 34 / .34); }
@@ -94,21 +85,26 @@
 }
 :root[data-theme='light'] .cinema-stage .stage-error button { color: inherit; }
 
-/* ---- 筛选 dock ---- */
+/* ---- 筛选 dock：悬浮胶囊的浅色玻璃 ---- */
 :root[data-theme='light'] .filter-dock {
-  background: rgb(249 247 240 / .94); color: #252c25;
-  border-color: rgb(31 42 33 / .15); border-top-color: rgb(31 42 33 / .15);
-  box-shadow: 0 -8px 32px rgb(37 43 35 / .08);
+  background: rgb(255 253 248 / .78); color: #252c25;
+  border-color: rgb(31 42 33 / .16);
+  box-shadow: 0 18px 44px -16px rgb(37 43 35 / .28);
 }
-:root[data-theme='light'] .filter-dock .dock-condition,
-:root[data-theme='light'] .filter-dock .dock-open {
+:root[data-theme='light'] .filter-dock .dock-condition {
   color: #252c25; background: rgb(39 67 48 / .055); border-color: rgb(31 42 33 / .16);
 }
-:root[data-theme='light'] .filter-dock .dock-condition:hover,
-:root[data-theme='light'] .filter-dock .dock-open:hover { background: #fff; border-color: #78927d; }
+:root[data-theme='light'] .filter-dock .dock-condition:hover { background: #fff; border-color: #78927d; }
+/* 窄屏的大按钮是透明内层，壳由 .filter-dock 提供 */
+:root[data-theme='light'] .filter-dock .dock-compact { color: #252c25; background: transparent; border-color: transparent; }
+:root[data-theme='light'] .filter-dock .dock-compact:active { background: rgb(39 67 48 / .07); }
 :root[data-theme='light'] .filter-dock .dock-condition span,
 :root[data-theme='light'] .filter-dock .dock-watched,
-:root[data-theme='light'] .filter-dock .dock-total { color: #4b574e; }
+:root[data-theme='light'] .filter-dock .dock-total,
+:root[data-theme='light'] .filter-dock .dock-compact-copy small,
+:root[data-theme='light'] .filter-dock .dock-compact-total { color: #4b574e; }
+:root[data-theme='light'] .filter-dock .dock-compact-copy b { color: #202821; }
+:root[data-theme='light'] .filter-dock .dock-compact-icon { color: #4b574e; }
 :root[data-theme='light'] .filter-dock .dock-watched input { accent-color: #315c42; }
 
 /* ---- 影片库 ---- */

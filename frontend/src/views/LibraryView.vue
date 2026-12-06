@@ -309,7 +309,7 @@ onUnmounted(() => { active = false; ready = false; clearTimeout(timer); request?
   white-space: nowrap;
 }
 .catalog-chip small { color: var(--muted); }
-.catalog-chip:hover { border-color: var(--accent); }
+.library-view .catalog-chip:hover { border-color: var(--accent); }
 .catalog-chip[aria-pressed='true'], .catalog-chip.is-filtered { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
 .library-total { flex: none; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .library-total b { color: var(--text); }

@@ -1,5 +1,6 @@
-/* 统一工作区框架：登录后首页 / 影片库 / 后台 / 账号共用同一套侧栏与顶栏 */
-:root { --movie-sidebar-width: 208px; --movie-topbar-h: 72px; }
+/* 统一工作区框架：登录后首页 / 影片库 / 后台 / 账号共用同一套侧栏；
+   桌面端没有顶栏，外观控件放在侧栏底部，手机端才有一条补位的玻璃顶栏 */
+:root { --movie-sidebar-width: 208px; --movie-topbar-h: 0px; }
 
 :root[data-app-id=movie] .movie-workspace { padding-left: var(--movie-sidebar-width); }
 /* 父级已经用 padding-left 让出侧栏宽度，这里不能再减一次 */
@@ -11,31 +12,26 @@
   max-width: 1080px;
   margin-inline: auto;
   padding: 36px 0 56px;
-  min-height: calc(100svh - var(--movie-topbar-h));
+  min-height: 100svh;
 }
 
-/* ---- 顶栏 ---- */
+/* ---- 顶栏：桌面端整条不出现，导航和分区文字都在侧栏里 ---- */
 :root[data-app-id=movie] .movie-workspace-header {
+  display: none;
   position: sticky; top: 0; z-index: 40;
   height: var(--movie-topbar-h);
-  padding: 0 28px;
-  gap: 14px;
+  padding: 0 12px;
+  gap: 10px;
   justify-content: flex-start;
-  background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
-  backdrop-filter: blur(18px) saturate(130%);
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 .workspace-brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--text); font-weight: 650; text-decoration: none; }
 .workspace-brand img { width: 34px; height: 34px; }
-.workspace-nav { display: flex; align-items: center; gap: 6px; height: 100%; }
-.workspace-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 9px; color: var(--muted); text-decoration: none; transition: background-color .16s ease, color .16s ease; }
-/* 顶栏原有的下划线指示器会和工作区药丸样式打架 */
-.workspace-nav a::after { display: none; }
-.workspace-nav a:hover { color: var(--text); background: var(--surface-hover); }
-.workspace-nav a.active { color: var(--accent-strong); background: var(--accent-soft); }
-.workspace-nav-current { margin-inline-start: 10px; padding-inline-start: 16px; border-inline-start: 1px solid var(--border); color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; }
-/* 桌面端侧栏已有品牌，顶栏不再重复；抽屉模式下才用顶栏品牌补位 */
-.movie-workspace-header .workspace-brand { display: none; }
 .movie-workspace-header .top-actions { margin-inline-start: auto; }
+.movie-workspace-header .movie-nav-toggle { order: -1; }
 
 /* ---- 侧栏 ---- */
 :root[data-app-id=movie] .movie-sidebar { transition: transform .22s cubic-bezier(.2,.75,.25,1), background-color .2s ease; }
@@ -53,13 +49,23 @@
   background: var(--surface); color: var(--text); font-size: 22px; cursor: pointer;
 }
 
-/* ---- 影院页占满顶栏以下的可视区域 ---- */
+/* ---- 影院页占满整个可视区域 ---- */
 :root[data-app-id=movie] .cinema-main > .cinema-stage {
-  min-height: calc(100svh - var(--movie-topbar-h));
-  padding-top: clamp(36px, 5.5vh, 68px);
+  min-height: 100svh;
+  padding-top: clamp(48px, 7vh, 84px);
 }
-/* 底部筛选 dock 与侧栏对齐 */
-:root[data-app-id=movie] .cinema-main .filter-dock { inset-inline-start: var(--movie-sidebar-width); }
+/* 底部筛选 dock：不再是贴底通栏，而是一枚在正文区域居中的悬浮胶囊 */
+:root[data-app-id=movie] .cinema-main .filter-dock {
+  inset-inline: var(--movie-sidebar-width) 0;
+  width: max-content;
+  max-width: calc(100% - var(--movie-sidebar-width) - 32px);
+  margin-inline: auto;
+}
+/* 设计系统的 `:root[data-app-id] :is(button, … input:not()…) :is()` 取最高参数，优先级 (0,4,1)，
+   会把 SFC 里的胶囊圆角压回 8px；这里用更高优先级把筛选 chip 统一抬成全圆角 */
+:root[data-app-id=movie] .cinema-main .filter-dock .dock-condition,
+:root[data-app-id=movie] .cinema-main .filter-dock .dock-compact,
+:root[data-app-id=movie] .cinema-main .library-view .catalog-chip { border-radius: 999px; }
 
 /* ---- 页脚 ---- */
 :root[data-app-id=movie] .movie-workspace .site-footer {
@@ -88,14 +94,20 @@
 }
 @keyframes drawer-in { from { transform: translateX(100%); } }
 
-/* ---- 窄屏：侧栏收起为抽屉 ---- */
+/* ---- 窄屏：侧栏收起为抽屉，顶栏只放汉堡 + 品牌 + 外观控件 ---- */
 @media (max-width: 1000px) {
   :root { --movie-topbar-h: 64px; }
   :root[data-app-id=movie] .movie-workspace { padding-left: 0; }
   :root[data-app-id=movie] .movie-workspace .cinema-main,
   :root[data-app-id=movie] .movie-workspace .management-main { width: 100%; max-width: none; margin-inline: 0; }
-  :root[data-app-id=movie] .movie-workspace .management-main { padding: 24px 14px 48px; }
-  :root[data-app-id=movie] .cinema-main .filter-dock { inset-inline-start: 0; }
+  :root[data-app-id=movie] .movie-workspace .management-main { padding: 24px 14px 48px; min-height: calc(100svh - var(--movie-topbar-h)); }
+  /* 胶囊居中于整屏 */
+  :root[data-app-id=movie] .cinema-main .filter-dock {
+    inset-inline: 0;
+    width: calc(100% - 24px);
+    max-width: none;
+    margin-inline: auto;
+  }
   :root[data-app-id=movie] .cinema-main > .cinema-stage { min-height: calc(100svh - var(--movie-topbar-h)); }
 
   /* 关闭时延后隐藏，让滑出动画能播完 */
@@ -112,12 +124,20 @@
   :root[data-app-id=movie] .movie-nav-toggle,
   :root[data-app-id=movie] .movie-nav-close { display: inline-grid; }
   :root[data-app-id=movie] .movie-nav-backdrop { position: fixed; inset: 0; z-index: 55; border: 0; background: rgb(0 0 0 / .42); }
+  /* 侧栏里的外观控件只在桌面端用，抽屉里不重复一份 */
+  :root[data-app-id=movie] .movie-sidebar-foot .sidebar-appearance { display: none; }
 
-  :root[data-app-id=movie] .movie-workspace-header { padding-inline: 14px; gap: 10px; }
+  /* 顶栏：无描边的玻璃层，浮在内容之上，不抢戏 */
+  :root[data-app-id=movie] .movie-workspace-header {
+    display: flex;
+    background: color-mix(in srgb, var(--bg) 74%, transparent);
+    backdrop-filter: blur(16px) saturate(130%);
+  }
   :root[data-app-id=movie] .movie-workspace-header .workspace-brand { display: inline-flex; }
-  :root[data-app-id=movie] .movie-workspace-header .workspace-nav-current { display: none; }
-  :root[data-app-id=movie] .movie-workspace-header .movie-nav-toggle { margin-inline-start: auto; }
-  :root[data-app-id=movie] .movie-workspace-header .top-actions { margin-inline-start: 8px; }
+  :root[data-app-id=movie] .movie-workspace-header .top-actions { margin-inline-start: auto; }
+  /* 影院页顶栏完全透明并悬浮，舞台铺满整屏、延伸到顶栏之下，不留页面底色的接缝 */
+  :root[data-app-id=movie] .movie-workspace.cinema-route .movie-workspace-header { position: fixed; inset-inline: 0; background: transparent; backdrop-filter: none; }
+  :root[data-app-id=movie] .movie-workspace.cinema-route .cinema-main > .cinema-stage { min-height: 100svh; }
 
   .cinema-drawer { inset: auto 0 0; width: 100%; height: 86svh; border: 0; border-radius: 18px 18px 0 0; }
   @keyframes drawer-in { from { transform: translateY(100%); } }
@@ -127,8 +147,6 @@
   :root[data-app-id=movie] .movie-sidebar { transition: none; }
 }
 @media (max-width: 760px) {
-  /* 手机上顶栏放不下药丸导航，统一交给抽屉 */
-  :root[data-app-id=movie] .movie-workspace-header .workspace-nav { display: none; }
   :root[data-app-id=movie] .movie-workspace-header { padding-inline: 12px; gap: 8px; }
   :root[data-app-id=movie] .movie-workspace-header .workspace-brand span { display: none; }
 }

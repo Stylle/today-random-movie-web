@@ -19,7 +19,7 @@ const route = ref('today'), adminSection = ref('connection'), navOpen = ref(fals
 const component = computed(() => routes[route.value] || HomeView)
 const cinema = computed(() => route.value === 'today' || route.value === 'library')
 const routeProps = computed(() => route.value === 'admin' ? { section: adminSection.value } : {})
-const heading = computed(() => route.value === 'account' ? '账号安全' : route.value === 'admin' ? (management.find(x => x.id === adminSection.value)?.label || '管理设置') : '')
+// 顶栏只在外观控件需要补位时才有内容；导航一律走侧栏，顶栏不再重复菜单和分区文字
 let focusBeforeDrawer, previousOverflow = ''
 watch(navOpen, async open => {
   if (open) {
@@ -87,17 +87,13 @@ onUnmounted(() => { window.removeEventListener('hashchange', syncRoute); window.
           <a href="#/account" :class="{ active: route === 'account' }"><UiIcon name="account" />{{ t('账号安全') }}</a>
         </nav>
         <div class="movie-sidebar-foot">
-          <div class="movie-account"><strong>{{ store.user.username }}</strong><button type="button" class="movie-signout account-signout" :title="t('退出登录')" :aria-label="t('退出登录')" :disabled="signingOut" @click="signOut"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5 M14 8l4 4-4 4 M8 12h12"/></svg></button></div><small>© 2026 Stylle · MIT License</small>
+          <div class="movie-account"><strong>{{ store.user.username }}</strong><button type="button" class="movie-signout account-signout" :title="t('退出登录')" :aria-label="t('退出登录')" :disabled="signingOut" @click="signOut"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5 M14 8l4 4-4 4 M8 12h12"/></svg></button>          </div><AppearanceControls class="sidebar-appearance" :show-about="false" /><small>© 2026 Stylle · MIT License</small>
         </div>
       </aside>
+      <!-- 桌面端不渲染任何顶栏（display:none），手机端才显示汉堡 + 品牌 + 外观控件 -->
       <header class="topbar movie-workspace-header">
-        <a class="workspace-brand" href="#/today"><img src="/logo.svg" alt="" /><span>{{ store.config.siteTitle }}</span></a>
-        <nav class="workspace-nav" aria-label="主导航">
-          <a href="#/today" :class="{ active: route === 'today' }" :aria-current="route === 'today' ? 'page' : undefined">{{ t('今日想看') }}</a>
-          <a href="#/library" :class="{ active: route === 'library' }" :aria-current="route === 'library' ? 'page' : undefined">{{ t('影片库') }}</a>
-          <span v-if="heading" class="workspace-nav-current">{{ t(heading) }}</span>
-        </nav>
         <button class="icon-btn movie-nav-toggle" @click="navOpen = !navOpen" :aria-expanded="navOpen" aria-controls="movie-navigation" :aria-label="t('主导航')"><UiIcon name="all" /></button>
+        <a class="workspace-brand" href="#/today"><img src="/logo.svg" alt="" /><span>{{ store.config.siteTitle }}</span></a>
         <div class="top-actions"><AppearanceControls :show-about="false" /></div>
       </header>
     </template>
