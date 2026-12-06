@@ -34,17 +34,20 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    if(await page.locator('.movie-workspace-header').isVisible())throw Error('Top row should stay hidden on desktop');
    for(const [width,height] of [[320,740],[390,844],[834,900],[1600,1000]]){
     await page.setViewportSize({width,height});
+    // 侧栏收起时 visibility 有 220ms 延迟（保留滑出动画），等它落定再断言
+    await pause(320);
     if(!await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))throw Error('Cinema horizontal overflow '+width);
     const compact=width<=1000;
     if((await page.locator('.movie-workspace-header').isVisible())!==compact)throw Error('Compact top row visibility wrong at '+width);
     if((await page.locator('.movie-sidebar').isVisible())!==!compact)throw Error('Sidebar visibility wrong at '+width);
    }
    // 筛选胶囊必须浮在舞台内、居中于正文区域，且不是贴底通栏
-   const dock=await page.locator('.filter-dock').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el),side=document.querySelector('.movie-sidebar').getBoundingClientRect(),main=document.querySelector('.cinema-main').getBoundingClientRect();return{left:r.left,right:r.right,bottomGap:innerHeight-r.bottom,radius:s.borderRadius,borderTop:s.borderTopWidth,sidebarRight:side.right,mainLeft:main.left,mainRight:main.right}});
+   const dock=await page.locator('.filter-dock').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el),side=document.querySelector('.movie-sidebar').getBoundingClientRect(),main=document.querySelector('.cinema-main').getBoundingClientRect();return{left:r.left,right:r.right,bottomGap:innerHeight-r.bottom,radius:s.borderRadius,borderTop:s.borderTopWidth,borderLeft:s.borderLeftWidth,sidebarRight:side.right,mainLeft:main.left,mainRight:main.right}});
    if(dock.left<dock.sidebarRight)throw Error('Filter capsule slides under the sidebar');
    if(Math.abs((dock.left+dock.right)/2-(dock.mainLeft+dock.mainRight)/2)>2)throw Error('Filter capsule is not centred in the stage');
    if(dock.left<=dock.mainLeft||dock.right>=dock.mainRight)throw Error('Filter capsule still spans the full stage width');
-   if(dock.borderTop!=='0px')throw Error('Filter capsule still has a top border');
+   if(parseFloat(dock.radius)<100)throw Error('Filter capsule lost its rounded shape: '+dock.radius);
+   if(dock.borderTop!==dock.borderLeft)throw Error('Filter capsule still has a heavier top edge');
    await page.setViewportSize({width:1600,height:1000});
    const heading=page.locator('.stage-copy h1');
    await heading.waitFor();
