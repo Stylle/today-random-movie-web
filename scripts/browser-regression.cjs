@@ -64,10 +64,10 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    if(!await filterTrigger.evaluate(el=>el===document.activeElement))throw Error('Drawer did not restore trigger focus');
    await page.locator('.cinema-nav a[href="#/admin/connection"]').click();
    await page.locator('.movie-sidebar').waitFor();
-   await page.locator('.movie-sidebar a[href="#/today"]').click();
+   await page.locator('.movie-sidebar nav a[href="#/today"]').click();
    await page.locator('.cinema-account summary').click();
    await page.getByRole('button',{name:'退出登录',exact:true}).click();
-   await page.getByRole('alert').waitFor();
+   await page.getByRole('alert').first().waitFor();
    if(await page.getByRole('heading',{name:'管理员登录',exact:true}).isVisible())throw Error('Failed logout reported success');
   }
  }
