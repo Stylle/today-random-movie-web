@@ -243,7 +243,7 @@ onUnmounted(() => { active = false; ready = false; clearTimeout(timer); request?
   --library-gutter: clamp(20px, 3vw, 68px);
   width: 100%;
   min-width: 0;
-  padding: calc(var(--cinema-header-h, 78px) + 28px) var(--library-gutter) 48px;
+  padding: clamp(28px, 4vh, 44px) var(--library-gutter) 56px;
 }
 .library-heading {
   display: flex;
@@ -281,7 +281,7 @@ onUnmounted(() => { active = false; ready = false; clearTimeout(timer); request?
 .library-search input { min-width: 0; min-height: 42px; padding: 8px 0; border: 0; background: transparent; box-shadow: none; }
 .library-toolbar {
   position: sticky;
-  top: var(--cinema-header-h, 78px);
+  top: var(--movie-topbar-h, 72px);
   z-index: 2;
   display: flex;
   align-items: center;
@@ -327,13 +327,15 @@ onUnmounted(() => { active = false; ready = false; clearTimeout(timer); request?
   z-index: 1;
   top: 8px;
   inset-inline-end: 8px;
-  padding: 3px 7px;
+  padding: 4px 8px;
+  border: 1px solid rgb(255 255 255 / .2);
   border-radius: 999px;
-  background: rgb(0 0 0 / .74);
+  background: rgb(19 23 20 / .82);
   color: #f1ce92;
   font-size: 11px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
 }
 .library-quick-play { position: absolute; inset: 0 0 auto; display: grid; place-items: center; aspect-ratio: 2 / 3; pointer-events: none; }
 .library-quick-play button {
@@ -374,7 +376,7 @@ onUnmounted(() => { active = false; ready = false; clearTimeout(timer); request?
 @media (min-width: 981px) and (max-width: 1279px) { .library-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 721px) and (max-width: 980px) { .library-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 20px 14px; } }
 @media (max-width: 720px) {
-  .library-view { --library-gutter: 16px; padding-top: calc(var(--cinema-header-h, 64px) + 20px); }
+  .library-view { --library-gutter: 16px; padding-top: 20px; }
   .library-heading { margin-bottom: 16px; }
   .library-search { width: 100%; }
   .library-toolbar { gap: 8px; margin-bottom: 18px; }

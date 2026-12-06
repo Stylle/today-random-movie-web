@@ -1,0 +1,124 @@
+/* 浅色主题全量覆盖
+   放在独立全局样式表里：SFC 的 <style scoped> 会把 :global(...) 后面的
+   选择器整段丢掉，导致浅色规则从来没生效过（背景一直是暗色）。 */
+
+/* 把工作区的基础色板也换成暖纸 + 墨绿，和影院舞台同一套色温，
+   否则从首页进后台会像换了一个产品 */
+:root[data-app-id='movie'][data-theme='light'] {
+  --bg: #f3f0e7;
+  --bg-deep: #eae6d9;
+  --surface: rgb(255 253 248 / .78);
+  --surface-solid: #fffdf8;
+  --surface-hover: #efebe0;
+  --surface-muted: #f7f4ec;
+  --border: rgb(39 55 42 / .14);
+  --text: #202821;
+  --muted: #59645b;
+  --accent: #315c42;
+  --accent-2: #3e7656;
+  --accent-soft: rgb(49 92 66 / .11);
+  --grad-accent: #315c42;
+  --on-accent: #fff;
+  --mint: #3e7656;
+  --mint-soft: rgb(62 118 86 / .12);
+  --ok: #2f6b4f;
+  --err: #b4413a;
+  --warning: #8a5b17;
+  --shadow: 0 14px 40px rgb(45 52 43 / .1);
+  color-scheme: light;
+}
+:root[data-theme='light'] .movie-workspace-header {
+  background: rgb(250 248 242 / .9);
+  border-bottom-color: rgb(39 55 42 / .1);
+  box-shadow: 0 6px 24px rgb(35 42 34 / .04);
+}
+:root[data-theme='light'] .workspace-brand { color: #202821; }
+:root[data-theme='light'] .workspace-nav a { color: #48534b; }
+:root[data-theme='light'] .workspace-nav a:hover { color: #202821; background: rgb(49 92 66 / .07); }
+:root[data-theme='light'] .workspace-nav a.active { color: #315c42; background: rgb(49 92 66 / .11); }
+:root[data-theme='light'] .workspace-nav-current { color: #202821; border-inline-start-color: rgb(39 55 42 / .14); }
+:root[data-theme='light'] .movie-sidebar { background: #faf8f2; border-inline-end-color: rgb(39 55 42 / .12); }
+:root[data-theme='light'] .movie-sidebar .movie-nav-label { border-top-color: rgb(39 55 42 / .12); }
+:root[data-theme='light'] .cinema-drawer::backdrop { background: rgb(32 39 34 / .34); }
+
+/* ---- 影院舞台 ---- */
+:root[data-theme='light'] .cinema-stage {
+  --stage-bg: #f3f0e7;
+  --stage-ink: #202821;
+  --stage-muted: #59645b;
+  background: radial-gradient(ellipse at 72% 34%, #e5e0d2 0%, #f3f0e7 54%, #ebe8dc 100%);
+  color: var(--stage-ink);
+}
+/* 背景海报：只做轻度虚化，整体提亮，让封面颜色透出来 */
+:root[data-theme='light'] .cinema-stage .stage-bg img {
+  filter: blur(30px) saturate(1.25) brightness(1.3);
+  opacity: .95;
+}
+/* 遮罩：左侧保留足够纸色保证文字对比，右侧几乎不压暗 */
+:root[data-theme='light'] .cinema-stage .stage-scrim {
+  background:
+    linear-gradient(90deg, rgb(243 240 231 / .5) 0%, rgb(243 240 231 / .32) 34%, rgb(243 240 231 / .04) 70%, rgb(243 240 231 / .16) 100%),
+    linear-gradient(0deg, rgb(243 240 231 / .46), rgb(243 240 231 / .02) 45%, transparent 70%);
+}
+:root[data-theme='light'] .cinema-stage .pick-label { color: #3e7656; }
+:root[data-theme='light'] .cinema-stage .stage-meta { color: #59645b; }
+:root[data-theme='light'] .cinema-stage .overview { color: #4a554c; }
+:root[data-theme='light'] .cinema-stage .stage-tags > span {
+  color: #39453c; border-color: rgb(39 55 42 / .17); background: rgb(255 255 255 / .58);
+}
+:root[data-theme='light'] .cinema-stage .stage-tags .rating { color: #8a5b17; border-color: rgb(138 91 23 / .24); background: #f5e9ce; }
+:root[data-theme='light'] .cinema-stage .stage-tags .watched-inline { color: #4c5c4f; }
+:root[data-theme='light'] .cinema-stage .stage-primary {
+  color: #fff; border-color: #315c42; background: #315c42; box-shadow: 0 8px 24px rgb(32 61 42 / .16);
+}
+:root[data-theme='light'] .cinema-stage .stage-secondary,
+:root[data-theme='light'] .cinema-stage .stage-previous {
+  color: #28362c; border-color: rgb(39 55 42 / .22); background: rgb(255 255 255 / .62);
+}
+:root[data-theme='light'] .cinema-stage .stage-secondary:hover,
+:root[data-theme='light'] .cinema-stage .stage-previous:hover { background: #fff; border-color: #668a70; }
+:root[data-theme='light'] .cinema-stage .stage-secondary kbd {
+  color: #526056; border-color: rgb(39 55 42 / .2); background: rgb(255 255 255 / .8);
+}
+:root[data-theme='light'] .cinema-stage .stage-poster {
+  background: #e8e4d8;
+  box-shadow: 0 30px 70px -24px rgb(40 44 34 / .48), 0 0 0 1px rgb(40 44 34 / .14);
+}
+:root[data-theme='light'] .cinema-stage .watched-badge { color: #f4f1ea; background: rgb(32 40 33 / .76); }
+:root[data-theme='light'] .cinema-stage .stage-empty a,
+:root[data-theme='light'] .cinema-stage .apply-filters {
+  color: #fff; border-color: #315c42; background: #315c42;
+}
+:root[data-theme='light'] .cinema-stage .stage-error {
+  color: #732f2b; border-color: #c9857d; background: #fff4f0; box-shadow: 0 12px 36px rgb(78 38 32 / .12);
+}
+:root[data-theme='light'] .cinema-stage .stage-error button { color: inherit; }
+
+/* ---- 筛选 dock ---- */
+:root[data-theme='light'] .filter-dock {
+  background: rgb(249 247 240 / .94); color: #252c25;
+  border-color: rgb(31 42 33 / .15); border-top-color: rgb(31 42 33 / .15);
+  box-shadow: 0 -8px 32px rgb(37 43 35 / .08);
+}
+:root[data-theme='light'] .filter-dock .dock-condition,
+:root[data-theme='light'] .filter-dock .dock-open {
+  color: #252c25; background: rgb(39 67 48 / .055); border-color: rgb(31 42 33 / .16);
+}
+:root[data-theme='light'] .filter-dock .dock-condition:hover,
+:root[data-theme='light'] .filter-dock .dock-open:hover { background: #fff; border-color: #78927d; }
+:root[data-theme='light'] .filter-dock .dock-condition span,
+:root[data-theme='light'] .filter-dock .dock-watched,
+:root[data-theme='light'] .filter-dock .dock-total { color: #4b574e; }
+:root[data-theme='light'] .filter-dock .dock-watched input { accent-color: #315c42; }
+
+/* ---- 影片库 ---- */
+:root[data-theme='light'] .library-view .library-quick-play button { border-color: #fff; color: #fff; background: #1d2a21; }
+:root[data-theme='light'] .library-view .library-rating { background: rgb(29 42 33 / .88); }
+
+/* 移动端沿用同一套提亮，不要退回暗色滤镜 */
+@media (max-width: 980px) {
+  :root[data-theme='light'] .cinema-stage .stage-bg img { filter: blur(20px) saturate(1.15) brightness(1.22); opacity: .9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='light'] .cinema-stage .stage-bg img { filter: blur(24px) saturate(1.15) brightness(1.24); opacity: .92; }
+}

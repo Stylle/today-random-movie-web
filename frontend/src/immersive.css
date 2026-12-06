@@ -1,44 +1,84 @@
-:root { --cinema-header-h: 78px; --movie-sidebar-width: 208px; }
-:root[data-app-id=movie] .movie-workspace.cinema { padding-left: 0; }
-:root[data-app-id=movie] .movie-workspace .cinema-main { width: 100%; max-width: none; padding: 0; min-width: 0; }
-:root[data-app-id=movie] .movie-workspace .management-main { max-width: 1080px; }
-:root[data-app-id=movie] .cinema-header {
-  position: fixed; inset: 0 0 auto; height: var(--cinema-header-h);
-  padding: 0 clamp(14px, 5.2vw, 84px); gap: clamp(10px, 3vw, 48px);
-  background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
-  backdrop-filter: blur(22px); box-shadow: none;
-}
-:root[data-app-id=movie] .cinema-header .cinema-nav {
-  position: static; display: flex; flex-direction: row; align-items: center; gap: 4px;
-  padding: 0; border: 0; background: transparent; box-shadow: none;
-}
-:root[data-app-id=movie] .cinema-header .cinema-nav a {
-  color: var(--text); min-height: 42px; border-radius: 10px; padding: 0 12px; white-space: nowrap;
-}
-:root[data-app-id=movie] .cinema-header .cinema-nav a::after { display: none; }
-:root[data-app-id=movie] .cinema-header .cinema-nav a:hover,
-:root[data-app-id=movie] .cinema-header .cinema-nav [aria-current=page] { background: var(--accent-soft); color: var(--accent-strong); }
-.cinema-account { position: relative; }
-.cinema-account summary {
-  list-style: none; display: grid; place-items: center; cursor: pointer;
-  border-radius: 50%; width: 42px; height: 42px; background: var(--accent-soft); color: var(--text); font-weight: 650;
-}
-.cinema-account summary::-webkit-details-marker { display: none; }
-.cinema-account-links {
-  position: absolute; inset: calc(100% + 8px) 0 auto auto; display: grid; min-width: 160px;
-  padding: 6px; background: var(--surface-solid); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);
-}
-.cinema-account-links :is(a,button) { padding: 10px; border: 0; background: transparent; text-align: start; color: var(--text); border-radius: 8px; white-space: nowrap; }
-.cinema-account-links :is(a,button):hover { background: var(--surface-hover); }
-.cinema > .global-error { position: fixed; z-index: 49; inset: var(--cinema-header-h) 0 auto; background: var(--surface-solid); }
+/* 统一工作区框架：登录后首页 / 影片库 / 后台 / 账号共用同一套侧栏与顶栏 */
+:root { --movie-sidebar-width: 208px; --movie-topbar-h: 72px; }
 
+:root[data-app-id=movie] .movie-workspace { padding-left: var(--movie-sidebar-width); }
+/* 父级已经用 padding-left 让出侧栏宽度，这里不能再减一次 */
+:root[data-app-id=movie] .movie-workspace .cinema-main {
+  width: 100%; max-width: none; margin: 0; padding: 0; min-width: 0;
+}
+:root[data-app-id=movie] .movie-workspace .management-main {
+  width: min(1080px, calc(100% - 64px));
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 36px 0 56px;
+  min-height: calc(100svh - var(--movie-topbar-h));
+}
+
+/* ---- 顶栏 ---- */
+:root[data-app-id=movie] .movie-workspace-header {
+  position: sticky; top: 0; z-index: 40;
+  height: var(--movie-topbar-h);
+  padding: 0 28px;
+  gap: 14px;
+  justify-content: flex-start;
+  background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+.workspace-brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--text); font-weight: 650; text-decoration: none; }
+.workspace-brand img { width: 34px; height: 34px; }
+.workspace-nav { display: flex; align-items: center; gap: 6px; height: 100%; }
+.workspace-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 9px; color: var(--muted); text-decoration: none; transition: background-color .16s ease, color .16s ease; }
+/* 顶栏原有的下划线指示器会和工作区药丸样式打架 */
+.workspace-nav a::after { display: none; }
+.workspace-nav a:hover { color: var(--text); background: var(--surface-hover); }
+.workspace-nav a.active { color: var(--accent-strong); background: var(--accent-soft); }
+.workspace-nav-current { margin-inline-start: 10px; padding-inline-start: 16px; border-inline-start: 1px solid var(--border); color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; }
+/* 桌面端侧栏已有品牌，顶栏不再重复；抽屉模式下才用顶栏品牌补位 */
+.movie-workspace-header .workspace-brand { display: none; }
+.movie-workspace-header .top-actions { margin-inline-start: auto; }
+
+/* ---- 侧栏 ---- */
+:root[data-app-id=movie] .movie-sidebar { transition: transform .22s cubic-bezier(.2,.75,.25,1), background-color .2s ease; }
+:root[data-app-id=movie] .movie-sidebar nav > a,
+:root[data-app-id=movie] .movie-sidebar nav > button { transition: background-color .16s ease, color .16s ease, border-color .16s ease; }
+:root[data-app-id=movie] .movie-sidebar nav > a:hover,
+:root[data-app-id=movie] .movie-sidebar nav > button:hover { background: var(--surface-hover); color: var(--text); }
+:root[data-app-id=movie] .movie-sidebar nav > a.active { color: var(--accent-strong); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 22%, transparent); }
+:root[data-app-id=movie] .movie-sidebar .brand { margin-bottom: 22px; }
+:root[data-app-id=movie] .movie-nav-label { margin-top: 10px; border-top: 1px solid var(--border); }
+.movie-sidebar-foot { padding-top: 20px !important; }
+.movie-nav-close {
+  width: 40px; height: 40px; padding: 0; place-items: center; line-height: 1;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: 22px; cursor: pointer;
+}
+
+/* ---- 影院页占满顶栏以下的可视区域 ---- */
+:root[data-app-id=movie] .cinema-main > .cinema-stage {
+  min-height: calc(100svh - var(--movie-topbar-h));
+  padding-top: clamp(36px, 5.5vh, 68px);
+}
+/* 底部筛选 dock 与侧栏对齐 */
+:root[data-app-id=movie] .cinema-main .filter-dock { inset-inline-start: var(--movie-sidebar-width); }
+
+/* ---- 页脚 ---- */
+:root[data-app-id=movie] .movie-workspace .site-footer {
+  margin-inline-start: 0;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  justify-content: center;
+}
+/* 影院页是整屏舞台，页脚留白只会挤出一截滚动条 */
+:root[data-app-id=movie] .movie-workspace.cinema-route .site-footer { display: none; }
+
+/* ---- 详情 / 筛选抽屉 ---- */
 .cinema-drawer {
   position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(408px, 100%);
   max-width: none; height: 100%; max-height: none; overflow: auto; overscroll-behavior: contain;
   border: 0; border-inline-start: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
 }
 .cinema-drawer[open] { animation: drawer-in .38s cubic-bezier(.22,.61,.36,1) both; }
-.cinema-drawer::backdrop { background: #050706a6; }
+.cinema-drawer::backdrop { background: rgb(5 7 6 / .66); }
 .cinema-drawer-content { min-height: 100%; padding: 20px 22px max(24px, env(safe-area-inset-bottom)); }
 .cinema-drawer-content > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
 .cinema-drawer-content > header h2 { margin: 0; }
@@ -47,16 +87,48 @@
   color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
 }
 @keyframes drawer-in { from { transform: translateX(100%); } }
-@media (max-width: 720px) {
-  :root { --cinema-header-h: 62px; }
-  :root[data-app-id=movie] .cinema-header { gap: 6px; padding-inline: 9px; }
-  :root[data-app-id=movie] .cinema-header .brand { min-width: 0; }
-  .cinema-header .brand b { display: none; }
-  .cinema-header .brand img { width: 30px; height: 30px; }
-  :root[data-app-id=movie] .cinema-header .cinema-nav a { font-size: 12px; padding-inline: 6px; }
-  .cinema-header .top-actions { gap: 4px; }
-  .cinema-account summary { width: 34px; height: 36px; }
+
+/* ---- 窄屏：侧栏收起为抽屉 ---- */
+@media (max-width: 1000px) {
+  :root { --movie-topbar-h: 64px; }
+  :root[data-app-id=movie] .movie-workspace { padding-left: 0; }
+  :root[data-app-id=movie] .movie-workspace .cinema-main,
+  :root[data-app-id=movie] .movie-workspace .management-main { width: 100%; max-width: none; margin-inline: 0; }
+  :root[data-app-id=movie] .movie-workspace .management-main { padding: 24px 14px 48px; }
+  :root[data-app-id=movie] .cinema-main .filter-dock { inset-inline-start: 0; }
+  :root[data-app-id=movie] .cinema-main > .cinema-stage { min-height: calc(100svh - var(--movie-topbar-h)); }
+
+  /* 关闭时延后隐藏，让滑出动画能播完 */
+  :root[data-app-id=movie] .movie-sidebar {
+    width: min(264px, 80vw); z-index: 60;
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform .22s cubic-bezier(.2,.75,.25,1), visibility 0s linear .22s;
+  }
+  :root[data-app-id=movie] .movie-workspace.nav-open .movie-sidebar {
+    transform: translateX(0); visibility: visible;
+    transition: transform .22s cubic-bezier(.2,.75,.25,1), visibility 0s;
+  }
+  :root[data-app-id=movie] .movie-sidebar > .brand { margin-top: 42px; }
+  :root[data-app-id=movie] .movie-nav-toggle,
+  :root[data-app-id=movie] .movie-nav-close { display: inline-grid; }
+  :root[data-app-id=movie] .movie-nav-backdrop { position: fixed; inset: 0; z-index: 55; border: 0; background: rgb(0 0 0 / .42); }
+
+  :root[data-app-id=movie] .movie-workspace-header { padding-inline: 14px; gap: 10px; }
+  :root[data-app-id=movie] .movie-workspace-header .workspace-brand { display: inline-flex; }
+  :root[data-app-id=movie] .movie-workspace-header .workspace-nav-current { display: none; }
+  :root[data-app-id=movie] .movie-workspace-header .movie-nav-toggle { margin-inline-start: auto; }
+  :root[data-app-id=movie] .movie-workspace-header .top-actions { margin-inline-start: 8px; }
+
   .cinema-drawer { inset: auto 0 0; width: 100%; height: 86svh; border: 0; border-radius: 18px 18px 0 0; }
   @keyframes drawer-in { from { transform: translateY(100%); } }
 }
-@media (prefers-reduced-motion: reduce) { .cinema-drawer[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cinema-drawer[open] { animation: none; }
+  :root[data-app-id=movie] .movie-sidebar { transition: none; }
+}
+@media (max-width: 760px) {
+  /* 手机上顶栏放不下药丸导航，统一交给抽屉 */
+  :root[data-app-id=movie] .movie-workspace-header .workspace-nav { display: none; }
+  :root[data-app-id=movie] .movie-workspace-header { padding-inline: 12px; gap: 8px; }
+  :root[data-app-id=movie] .movie-workspace-header .workspace-brand span { display: none; }
+}

@@ -32,9 +32,6 @@ const ratingLabel = computed(() => {
 
 <style scoped>
 .filter-dock.filter-dock { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-:global(:root:not([data-theme='dark'])) .filter-dock { background: rgba(249, 247, 240, .94); color: #252c25; border-color: rgba(31, 42, 33, .15); }
-:global(:root:not([data-theme='dark'])) .dock-condition, :global(:root:not([data-theme='dark'])) .dock-open { color: #252c25; background: rgba(39, 67, 48, .055); border-color: rgba(31, 42, 33, .16); }
-:global(:root:not([data-theme='dark'])) .dock-condition span, :global(:root:not([data-theme='dark'])) .dock-watched, :global(:root:not([data-theme='dark'])) .dock-total { color: #4b574e; }
 .dock-condition:focus-visible, .dock-open:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 @media (max-width: 760px) { .filter-dock.filter-dock { padding-bottom: calc(8px + env(safe-area-inset-bottom)); } }
 
